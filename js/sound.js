@@ -6,6 +6,7 @@
 //   unlockAudio()    call on the first user gesture (main.js does this)
 //   setMusicOn(b) / setSfxOn(b) / setMusicVolume(v) / setSfxVolume(v)
 //   timeWarp(k)      optional slow-mo hint (0.25..1) for music filtering
+//   pauseMusic() / resumeMusic()   freeze the music during a game's pause overlay
 import * as store from './store.js';
 
 let A = null;
@@ -24,6 +25,8 @@ export function unlockAudio() { call('unlock'); ready.then(() => { call('unlock'
 export function music(name) { wantMusic = name; if (name == null) call('stopMusic'); else call('playMusic', name); }
 export function sfx(name, opts) { return call('sfx', name, opts || {}); }
 export function timeWarp(k) { call('setTimeWarp', k); }
+export function pauseMusic() { call('pauseMusic'); }
+export function resumeMusic() { call('resumeMusic'); }
 export function setMusicOn(b) { store.setSetting('music', !!b); call('setMusicOn', !!b); }
 export function setSfxOn(b) { store.setSetting('sfx', !!b); call('setSfxOn', !!b); }
 export function setMusicVolume(v) { store.setSetting('musicVol', v); call('setMusicVolume', v); }
