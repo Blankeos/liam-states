@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A: audio meter + previews (offline render)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; color: #1d2b53; background: #f6efe0; }
+  button { font: inherit; font-size: 16px; padding: 10px 14px; margin: 4px; border-radius: 10px; border: 3px solid #1d2b53; background: #fff; }
+  table { border-collapse: collapse; margin-top: 10px; background: #fff; }
+  td, th { border: 1px solid #1d2b53; padding: 3px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+  td:first-child, th:first-child { text-align: left; }
+  .bad { background: #f6c6c6; }
+  a { display: inline-block; margin: 4px 8px; }
+  #status { margin: 8px 0; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Audio meter + previews</h1>
+<p>Everything is rendered offline (OfflineAudioContext) through the same engine as the game (js/audio.js), at the
+store's default volumes (music 0.7, SFX 0.9). Checks: peak ≤ -1 dBFS, no NaN, no silence, themes within ±2 dB RMS of
+their mean, SFX peaks a bit above the music peaks.</p>
+<div>
+  <button id="measure">Measure all</button>
+  <button id="previews">Render previews (+ upload to dev/A-wavsink.py if running)</button>
+</div>
+<div id="status"></div>
+<div id="links"></div>
+<div id="out"></div>
+<script type="module">
+  import { audio } from '../js/audio.js';
+
+  const THEMES = ['menu', 'quiz', 'alaska', 'texas', 'california', 'creator'];
+  // sfx cases: [label, name, opts, seconds]
+  const SFX_CASES = [
+    ['coin', 'coin', {}, 1], ['correct', 'correct', {}, 2], ['wrong', 'wrong', {}, 1.2],
+    ['streak n=3', 'streak', { n: 3 }, 2.2], ['streak n=10', 'streak', { n: 10 }, 2.8], ['reveal', 'reveal', {}, 1.2],
+    ['unlock', 'unlock', {}, 2.8], ['locked', 'locked', {}, 0.8], ['record', 'record', {}, 3], ['fanfare', 'fanfare', {}, 2],
+    ['countdown', 'countdown', { n: 3 }, 0.6], ['go', 'go', {}, 1.2],
+    ['hit', 'hit', {}, 1], ['checkpoint', 'checkpoint', {}, 2.2], ['whoosh', 'whoosh', {}, 1], ['boost', 'boost', {}, 1.2],
+    ['catch', 'catch', { i: 3 }, 0.8], ['miss', 'miss', {}, 1],
+    ['jump', 'jump', {}, 0.7], ['land', 'land', {}, 0.5], ['crash', 'crash', {}, 1.3], ['pickup', 'pickup', {}, 0.8],
+    ['place', 'place', {}, 0.5], ['pop', 'pop', {}, 0.5], ['stamp', 'stamp', {}, 1.2], ['save', 'save', {}, 2],
+    ['delete', 'delete', {}, 1], ['paint', 'paint', {}, 0.6],
+  ];
+  const coinRun = (t0, n = 10, gap = 0.045) => Array.from({ length: n }, (_, i) => [t0 + i * gap, 'coin', { i }]);
+  const REEL = [
+    ...coinRun(0.3), [1.4, 'correct'], [2.6, 'wrong'], [3.6, 'streak', { n: 5 }], [5.4, 'unlock'], [7.8, 'record'],
+    [10.2, 'countdown', { n: 3 }], [11.0, 'countdown', { n: 2 }], [11.8, 'countdown', { n: 1 }], [12.6, 'go'],
+    ...[0, 1, 2, 3, 4, 5].map((i) => [13.6 + i * 0.16, 'catch', { i }]),
+    [14.8, 'jump'], [15.25, 'land'], [15.8, 'stamp'],
+  ];
+  // extra stress cases: a burst of 30 coins at once (voice cap + queue), sfx over music (headroom)
+  const STRESS = [
+    ['coin burst x30 (same instant)', 'none', 2, { events: Array.from({ length: 30 }, (_, i) => [0.1, 'coin', { i }]) }],
+    ['quiz + correct/streak/coins', 'quiz', 6, { events: [[1, 'correct'], ...coinRun(1.2), [2.2, 'streak', { n: 10 }]] }],
+    ['texas + catch combo x12', 'texas', 5, { events: Array.from({ length: 12 }, (_, i) => [1 + i * 0.12, 'catch', { i }]) }],
+    ['california + record', 'california', 5, { events: [[1, 'record']] }],
+    ['sfx reel (7-sfx)', 'none', 16.6, { events: REEL }],
+  ];
+  const PREVIEWS = [
+    ...THEMES.map((th, i) => [`${i + 1}-${th}`, th, 15.5, {}]),
+    ['7-sfx', 'none', 16.6, { events: REEL }],
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const status = (s) => { $('status').textContent = s; };
+  const fmt = (x) => (Number.isFinite(x) ? x.toFixed(1) : String(x));
+
+  async function measure() {
+    const rows = [];
+    for (const th of THEMES) { status('rendering ' + th); rows.push({ kind: 'theme', label: th, ...(await audio._render(th, 16)) }); }
+    for (const [label, name, opts, sec] of SFX_CASES) { status('rendering ' + label); rows.push({ kind: 'sfx', label, ...(await audio._render('sfx:' + name, sec, { sfxOpts: opts })) }); }
+    for (const [label, what, sec, opts] of STRESS) { status('rendering ' + label); rows.push({ kind: 'mix', label, ...(await audio._render(what, sec, opts)) }); }
+    const th = rows.filter((r) => r.kind === 'theme');
+    const meanRms = th.reduce((a, r) => a + r.rmsDb, 0) / th.length;
+    const pk = th.map((r) => r.peakDb).sort((x, y) => x - y), musicPeak = (pk[2] + pk[3]) / 2;   // median theme peak
+    for (const r of rows) {
+      r.ok = r.peakDb <= -1 && !r.nan && r.peakDb > -45;
+      if (r.kind === 'theme') { r.dRms = +(r.rmsDb - meanRms).toFixed(1); if (Math.abs(r.dRms) > 2) r.ok = false; }
+      if (r.kind === 'sfx') r.vsMusic = +(r.peakDb - musicPeak).toFixed(1);
+    }
+    window.__results = rows;
+    $('out').innerHTML = `<p>Theme mean RMS ${meanRms.toFixed(1)} dBFS; median music peak ${musicPeak.toFixed(1)} dBFS (SFX 'peak vs music' is relative to it).</p>
+      <table><tr><th>kind</th><th>clip</th><th>peak dBFS</th><th>RMS dBFS</th><th>ΔRMS vs themes</th><th>LUFS</th><th>max momentary</th><th>peak vs music</th><th>NaN</th><th>render ms</th></tr>` +
+      rows.map((r) => `<tr class="${r.ok ? '' : 'bad'}"><td>${r.kind}</td><td>${r.label}</td><td>${fmt(r.peakDb)}</td><td>${fmt(r.rmsDb)}</td>
+        <td>${r.dRms ?? ''}</td><td>${fmt(r.lufs)}</td><td>${fmt(r.mMax)}</td><td>${r.vsMusic ?? ''}</td><td>${r.nan}</td><td>${r.ms}</td></tr>`).join('') + '</table>';
+    status('done: ' + rows.filter((r) => !r.ok).length + ' flagged');
+    return rows.map(({ kind, label, peakDb, rmsDb, dRms, lufs, mMax, vsMusic, nan, ok }) => ({ kind, label, peakDb, rmsDb, dRms, lufs, mMax, vsMusic, nan, ok }));
+  }
+
+  function wav16(buf) {
+    const ch = buf.numberOfChannels, n = buf.length, sr = buf.sampleRate;
+    const data = new DataView(new ArrayBuffer(44 + n * ch * 2));
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) data.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); data.setUint32(4, 36 + n * ch * 2, true); str(8, 'WAVE');
+    str(12, 'fmt '); data.setUint32(16, 16, true); data.setUint16(20, 1, true); data.setUint16(22, ch, true);
+    data.setUint32(24, sr, true); data.setUint32(28, sr * ch * 2, true); data.setUint16(32, ch * 2, true); data.setUint16(34, 16, true);
+    str(36, 'data'); data.setUint32(40, n * ch * 2, true);
+    const chans = []; for (let c = 0; c < ch; c++) chans.push(buf.getChannelData(c));
+    let o = 44;
+    for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) {
+      const x = Math.max(-1, Math.min(1, chans[c][i]));
+      const d = (Math.random() - Math.random()) / 32768;   // TPDF dither
+      data.setInt16(o, Math.max(-32768, Math.min(32767, Math.round((x + d) * 32767))), true); o += 2;
+    }
+    return new Uint8Array(data.buffer);
+  }
+
+  async function previews() {
+    const out = [];
+    for (const [name, what, sec, opts] of PREVIEWS) {
+      status('rendering preview ' + name);
+      const r = await audio._render(what, sec, { ...opts, keep: true });
+      // short fade-out so the clip doesn't stop mid-note
+      const fade = Math.floor(r.buffer.sampleRate * 0.6);
+      for (let c = 0; c < r.buffer.numberOfChannels; c++) {
+        const d = r.buffer.getChannelData(c);
+        for (let i = 0; i < fade; i++) d[d.length - fade + i] *= 1 - i / fade;
+      }
+      const bytes = wav16(r.buffer);
+      const a = document.createElement('a');
+      a.download = name + '.wav'; a.textContent = name + '.wav';
+      a.href = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+      $('links').appendChild(a);
+      let uploaded = false;
+      try { uploaded = (await fetch('http://127.0.0.1:5181/' + name + '.wav', { method: 'POST', body: bytes })).ok; } catch (_) { /* sink not running */ }
+      out.push({ name, peakDb: r.peakDb, rmsDb: r.rmsDb, bytes: bytes.length, uploaded });
+    }
+    status('previews done');
+    return out;
+  }
+  window.measure = measure;
+  window.previews = previews;
+  $('measure').onclick = measure;
+  $('previews').onclick = previews;
+</script>
+</body>
+</html>
