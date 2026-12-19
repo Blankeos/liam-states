@@ -219,7 +219,7 @@ input { font-family: inherit; -webkit-user-select: text; user-select: text; }
 @media (prefers-reduced-motion: reduce) { .title .ch, .title .l2 { animation: none; } }
 .flag-parade { display: flex; gap: clamp(8px, 1.8vmin, 18px); justify-content: center; max-width: 100%; padding: 6px 8px 10px; }
 .flag-parade img {
-  width: min(11vw, 14vmin, 112px); height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+  height: min(7.4vw, 9.4vmin, 75px); width: auto;
   border: 3px solid var(--navy); border-radius: 6px; box-shadow: 3px 3px 0 var(--navy);
   transform: rotate(var(--r, 0deg));
   animation: sticker-bob 3s ease-in-out infinite; animation-delay: calc(var(--i) * -0.4s);

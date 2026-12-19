@@ -31,7 +31,7 @@
   transform: rotate(-1.5deg);
 }
 .gcard:nth-child(2n) .gc-flag { transform: rotate(1.5deg); }
-.gc-flag img { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter .5s ease; }
+.gc-flag img { display: block; width: 100%; height: 100%; object-fit: contain; transition: filter .5s ease; }
 .gc-scrim {
   position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease;
   background-color: rgba(29, 43, 83, .45);
@@ -141,7 +141,7 @@
 .g-need-bar span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 15px; color: var(--navy); }
 
 /* unlock confirm modal bits */
-.g-modal-flag { width: min(44vw, 170px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; border: 3px solid var(--navy); border-radius: 8px; box-shadow: 4px 4px 0 var(--navy); transform: rotate(-2deg); }
+.g-modal-flag { width: min(44vw, 170px); height: auto; border: 3px solid var(--navy); border-radius: 8px; box-shadow: 4px 4px 0 var(--navy); transform: rotate(-2deg); }
 .g-cost { white-space: nowrap; }
 .g-coin-sm { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.3em; margin-right: .15em; }
 
@@ -215,7 +215,7 @@
 .gh-ov.on .gh-card { animation: g-stamp .45s cubic-bezier(.2, .9, .3, 1.2) both; }
 @keyframes g-stamp { from { transform: scale(1.5) rotate(-4deg); opacity: 0; } 70% { transform: scale(.97) rotate(.5deg); opacity: 1; } to { transform: none; opacity: 1; } }
 .gh-i-a, .gh-i-b, .gh-r-a, .gh-r-b { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.6vmin, 14px); min-width: 0; width: 100%; }
-.gh-flag { width: clamp(110px, 24vmin, 200px); height: auto; aspect-ratio: 3 / 2; border: 3px solid var(--navy); border-radius: 8px; box-shadow: 4px 4px 0 var(--navy); transform: rotate(-2deg); }
+.gh-flag { width: clamp(110px, 24vmin, 200px); height: auto; border: 3px solid var(--navy); border-radius: 8px; box-shadow: 4px 4px 0 var(--navy); transform: rotate(-2deg); }
 .gh-state { font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--red); font-size: clamp(12px, 1.9vmin, 16px); }
 .gh-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(24px, 5vmin, 42px); line-height: 1.05; color: var(--navy); }
 .gh-blurb { margin: 0; font-size: clamp(16px, 2.4vmin, 21px); font-weight: 600; line-height: 1.3; }
