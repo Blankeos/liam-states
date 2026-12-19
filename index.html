@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3f9a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="US States">
+  <meta name="format-detection" content="telephone=no">
+  <title>US States Puzzles &amp; Games</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="preload" href="fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/nunito-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/quiz.css">
+  <link rel="stylesheet" href="css/games.css">
+  <link rel="stylesheet" href="css/creator.css">
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="app"></div>
+  <div id="hud">
+    <button class="btn-icon red hide" id="hud-back" data-sfx="back" aria-label="Back"></button>
+    <div id="hud-coins" aria-label="Coins"><span class="coin-ic"></span><span class="coin-n num">0</span></div>
+    <div class="spacer"></div>
+    <button class="btn-icon" id="hud-music" data-sfx="toggle" aria-label="Music"></button>
+    <button class="btn-icon" id="hud-sfx" data-sfx="toggle" aria-label="Sound effects"></button>
+  </div>
+  <div id="fx" aria-hidden="true"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
