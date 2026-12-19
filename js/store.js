@@ -12,6 +12,7 @@
 //   flags() -> [{ id, name, data, thumb, updated }]   creator gallery, newest first
 //   saveFlag(flag) -> flag       insert or update by id (id auto-made if missing)
 //   deleteFlag(id)
+//   draft() / setDraft(obj|null)   the flag creator's unsaved draft (survives reloads)
 //   settings() / setSetting(key, value)   { music: true, sfx: true, musicVol, sfxVol, labels: false }
 //   on(event, fn) -> off()       events: 'coins', 'unlock', 'best', 'flags', 'settings'
 
@@ -103,6 +104,9 @@ export function deleteFlag(id) {
   save();
   emit('flags', { id });
 }
+
+export function draft() { return S.draft || null; }
+export function setDraft(d) { S.draft = d || null; save(); }
 
 export function settings() { return S.settings; }
 export function setSetting(k, v) { S.settings[k] = v; save(); emit('settings', { key: k, value: v }); }

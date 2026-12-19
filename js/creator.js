@@ -234,7 +234,7 @@ export default function create(api) {
   let slot = 0;
   let pen = null;            // colour for new shapes picked with nothing selected
   let hist = [], fut = [];
-  let draft = null;          // unsaved editor state kept when the HUD back button leaves the screen
+  let draft = null;          // unsaved editor state kept when the HUD back button leaves the screen (also persisted via store.setDraft)
   let bgMemory = {};         // layout id -> colours the kid picked
   let saving = false;
   const nodes = new Map();   // shape id -> { g, inner, key }
@@ -780,7 +780,7 @@ export default function create(api) {
     showGallery();
   }
   function showGallery() {
-    draft = null;
+    draft = null; store.setDraft && store.setDraft(null);
     renderGallery();
     setView('gallery');
   }
@@ -854,7 +854,9 @@ export default function create(api) {
       ro.observe(stage);
       const want = params.edit && store.flags().find((x) => x.id === params.edit);
       if (want) openEditor(want);
-      else if (draft) { const d = draft; draft = null; openEditor(null, d); fx.toast(`${icon('flag-banner')} Your flag was waiting for you!`); }
+      else if (!draft && store.draft && store.draft()) draft = store.draft();
+      if (want) { /* opened above */ }
+      else if (draft) { const d = draft; draft = null; store.setDraft && store.setDraft(null); openEditor(null, d); fx.toast(`${icon('flag-banner')} Your flag was waiting for you!`); }
       else showGallery();
     },
     leave() {
@@ -864,6 +866,7 @@ export default function create(api) {
       ptrs.clear(); gest = null; hideMini();
       if (document.activeElement === nameIn) nameIn.blur();
       draft = view === 'editor' && isDirty() ? { cur: { id: cur.id, name: cur.name, data: cloneData(M()) }, hist: [...hist], fut: [...fut], savedKey, bgMemory: { ...bgMemory }, tab } : null;
+      if (store.setDraft) store.setDraft(draft ? { ...draft, hist: [], fut: [] } : null);
     },
   };
 }
