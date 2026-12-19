@@ -56,16 +56,32 @@ The HUD is fixed at the top: back button (left), coin pill, then 🎵 Music and 
   - Creator: `place`, `pop`, `stamp`, `save`, `delete`, `paint`.
 - UI clicks, toggles and whooshes come from `uisfx.js`, installed globally: buttons get press/release sounds automatically. Set `data-sfx="primary|secondary|back|toggle|step|select|none"` on a button to pick its kind.
 
+## VISUAL STYLE: retro Americana "national park poster / road-trip sticker" (Carlo, overrides earlier look notes)
+This game must NOT look like the marble race (no glossy sky-cartoon, no gradient-gloss bevels).
+- **Palette** (CSS vars in style.css):
+  - `--navy #1d2b53` (ink and outlines; `--ink` = navy)
+  - `--paper #f6efe0` (cream background for cards and panels) and `--paper-2 #ebe0c8`
+  - `--red #d63a3a`, `--gold #f2b632` (accent), `--sky #8fb8d8` (muted sky blue)
+  - plus `--green #4f8a5b`, `--rust #c8643b`, `--teal #3f8f8a`, sparingly
+  - No neon and no glossy highlight gradients.
+- **Texture:** subtle paper grain or halftone dots on backgrounds (the `.paper` / `.halftone` utility classes), with star motifs and soft sunburst rays. Flat colour areas, retro print feel.
+- **Shapes:** sticker and badge cards have a thick navy outline (3–4px) and a HARD offset shadow `4px 4px 0 var(--navy)` (no blur). Corners are rounded but not pill-blobby (≈10–18px; buttons may be pill or rounded rect). Use ribbon or banner headers (`.ribbon`) for titles, and circular badges (`.badge-round`) for coins, medals and best scores.
+- **Buttons:** flat sticker style (`.btn`): flat fill, navy 4px outline, a hard offset shadow `5px 5px 0 var(--navy)`. On press they translate INTO the shadow (`translate(5px,5px)`, shadow → 0). Same rule for `.btn-icon`. Never gradient-gloss.
+- **Fonts:** **Bungee** (`var(--display)`; titles, buttons, big numbers, callouts: sign-like, arcade, all-caps feel) + **Rubik** 500–800 (`var(--font)`; UI and body). Both are self-hosted in /fonts. Lilita One and Nunito are NOT used in this game.
+- **Icons:** one inline SVG set: Phosphor **bold** weight (the `icon()` default in this game) to fit the sticker look.
+- **Motion:** joyful and lively, in poster style: wiggles, stamp-in (scale from big plus a slight rotate, landing with a thump), sticker peel or flip, and confetti in red, white, navy and gold. Reduced motion means no shakes, zooms or flashes.
+- **Canvas games** use the same palette and a print feel: flat shapes, navy outlines, limited colours, halftone or grain overlays, and sunburst backdrops. No glossy gradients or bloom-heavy neon (a soft glow on the Alaska North Star and comet is fine, kept tasteful).
+
 ## Design rules (Carlo's standing feedback; non-negotiable)
 1. **Flashy, joyful, polished.** It's a kid game, but not cheap-looking.
-2. **Fonts:** Lilita One (`var(--display)`, or the `.display` / `.outlined` classes) for titles, big numbers, callouts and button labels. Nunito 700–900 (`var(--font)`) for everything else. Both are already self-hosted.
+2. **Fonts:** Bungee (`var(--display)`) for titles, big numbers, callouts and button labels, and Rubik 500–800 (`var(--font)`) for everything else. Both are self-hosted.
 3. **No emojis as UI icons.** Use `icon()` (Phosphor). Emojis are allowed only as game content, and there's hardly a reason for them here.
-4. **Bevel buttons:** use `.btn` (+ `.btn-md|lg|xl`, color `.btn-lime|red|blue|gold|purple|white`) and `.btn-icon`. The bevel is `box-shadow: 0 6px 0 <darker>` with no spread, on the same element, so it's exactly as wide as the face. The pressed state is handled globally (`.pressed`). Don't invent other bevel styles.
+4. **Sticker buttons:** use `.btn` (+ `.btn-md|lg|xl`, colour `.btn-red|navy|gold|sky|paper|green`) and `.btn-icon`. Flat fill, a 4px navy outline, and a hard offset shadow `5px 5px 0 var(--navy)` on the same element. Pressed (handled globally with `.pressed`) translates into the shadow. Don't invent other button styles.
 5. **No layout shifts.** Selected and unselected states are the same size (change colour, outline or box-shadow, never border width, padding or font weight). Changing numbers use `.num` (tabular-nums) with a min width. Reserve space for things that appear or disappear (visibility or opacity, not display:none, inside fixed slots). Tapping must never make other things jump.
 6. **No overflow.** Long state names ("South Carolina", "Massachusetts", "North Dakota") must fit: wrap to 2 lines or shrink to fit, never spill out. There's no horizontal page scroll at any size: iPad portrait and landscape, iPhone portrait (390×844), and iPhone landscape (844×390).
 7. **Touch targets ≥ 48px.** No hover-only behaviour. Use pointer events.
 8. **Smooth:** canvas games use engine.js (fixed step + interpolation), cap the DPR at 2, and avoid per-frame allocations in hot loops. Respect `prefers-reduced-motion` with gentler shakes and flashes and no big zooms.
-9. **Colours:** the USA palette in style.css (`--red`, `--blue`, `--navy`, `--gold`, `--ink`, `--lime`, `--purple`), with ink outlines (3–4px `var(--ink)`) and white panels (`.panel`).
+9. **Colours:** the poster palette above. Use navy outlines and cream paper panels (`.panel`).
 
 ## Game design (approved by Carlo)
 - **Start screen:** title, flag parade, and PLAY (quiz), GAMES, CREATE.

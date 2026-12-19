@@ -27,7 +27,7 @@ let current = null;
 const history = [];
 
 export function coinIcon() {
-  return '<svg class="coin-svg" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="17" fill="#c98a00"/><circle cx="20" cy="19" r="17" fill="#ffd23f" stroke="#1d2b53" stroke-width="3"/><circle cx="20" cy="19" r="11.5" fill="none" stroke="#e0a400" stroke-width="2.5"/><path d="M20 11.5l2.2 4.6 5 .6-3.7 3.4 1 4.9-4.5-2.5-4.5 2.5 1-4.9-3.7-3.4 5-.6z" fill="#fff6c4" stroke="#b07a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  return '<svg class="coin-svg" viewBox="0 0 40 40" aria-hidden="true"><circle cx="21.5" cy="21.5" r="16.5" fill="#1d2b53"/><circle cx="19" cy="19" r="16.5" fill="#f2b632" stroke="#1d2b53" stroke-width="3"/><circle cx="19" cy="19" r="11.5" fill="none" stroke="#1d2b53" stroke-width="1.6" stroke-dasharray="2.2 2.2"/><path d="M19 11.2l2.3 4.8 5.2.6-3.9 3.5 1.1 5.1-4.7-2.6-4.7 2.6 1.1-5.1-3.9-3.5 5.2-.6z" fill="#d63a3a" stroke="#1d2b53" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 }
 
 // ---------------------------------------------------------------- HUD
@@ -154,18 +154,20 @@ function createStart() {
   el.id = 'screen-start';
   const word = (txt, colors, cls) => `<span class="${cls}">${[...txt].map((ch, i) => ch === ' ' ? '<span class="sp"></span>' : `<span class="ch" style="--i:${i};--c:${colors[i % colors.length]}">${ch}</span>`).join('')}</span>`;
   const PARADE = ['TX', 'CA', 'AK', 'NY', 'FL', 'CO', 'HI'];
+  const TILT = [-6, 4, -3, 5, -4, 3, -5];
   el.innerHTML = `
     <div class="start-wrap">
       <h1 class="title" aria-label="US States Puzzles and Games">
-        ${word('US STATES', ['#ff4d5e', '#ffffff', '#3d8bff'], 'l1')}
-        ${word('PUZZLES & GAMES', ['#ffd23f', '#ffffff', '#7ce35b', '#ff8fc2'], 'l2')}
+        <span class="eyebrow">${icon('star')} ALL 50 STATES ${icon('star')}</span>
+        ${word('US STATES', ['#d63a3a', '#f6efe0', '#8fb8d8', '#f2b632'], 'l1')}
+        <span class="l2 ribbon">PUZZLES &amp; GAMES</span>
       </h1>
-      <div class="flag-parade" aria-hidden="true">${PARADE.map((a, i) => `<img src="${states.flagUrl(a)}" alt="" style="--i:${i}" width="120" height="80">`).join('')}</div>
+      <div class="flag-parade" aria-hidden="true">${PARADE.map((a, i) => `<img src="${states.flagUrl(a)}" alt="" style="--i:${i};--r:${TILT[i]}deg" width="112" height="75">`).join('')}</div>
       <div class="start-buttons">
-        <button class="btn btn-lime btn-xl" data-go="quiz" data-sfx="primary">${icon('play')} PLAY</button>
+        <button class="btn btn-red btn-xl" data-go="quiz" data-sfx="primary">${icon('play-fill')} PLAY</button>
         <div class="start-row">
-          <button class="btn btn-blue btn-lg" data-go="games" data-sfx="primary">${icon('game-controller')} GAMES</button>
-          <button class="btn btn-red btn-lg" data-go="creator" data-sfx="primary">${icon('paint-bucket')} CREATE</button>
+          <button class="btn btn-navy btn-lg" data-go="games" data-sfx="primary">${icon('game-controller')} GAMES</button>
+          <button class="btn btn-gold btn-lg" data-go="creator" data-sfx="primary">${icon('paint-bucket')} CREATE</button>
         </div>
       </div>
     </div>`;

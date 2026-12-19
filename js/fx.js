@@ -12,7 +12,7 @@ import { sfx } from './sound.js';
 
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const layer = () => document.getElementById('fx');
-const COLORS = ['#ff4d5e', '#3d8bff', '#ffd23f', '#ffffff', '#7ce35b', '#ff8fc2'];
+const COLORS = ['#d63a3a', '#1d2b53', '#f2b632', '#f6efe0', '#8fb8d8'];
 
 function pointOf(src) {
   if (!src) return { x: innerWidth / 2, y: innerHeight / 2 };
@@ -91,7 +91,7 @@ export function flash(color = '#fff', ms = 200) {
   f.animate([{ opacity: RM() ? 0.25 : 0.7 }, { opacity: 0 }], { duration: ms, easing: 'ease-out' }).onfinish = () => f.remove();
 }
 
-export function bigText(text, { color = '#ffd23f', sub = '', ms = 1300 } = {}) {
+export function bigText(text, { color = '#f2b632', sub = '', ms = 1300 } = {}) {
   const L = layer(); if (!L) return Promise.resolve();
   const w = document.createElement('div');
   w.className = 'fx-big';
@@ -121,7 +121,7 @@ export function toast(html, ms = 1800) {
   ], { duration: ms, easing: 'ease-out', fill: 'forwards' }).onfinish = () => t.remove();
 }
 
-export function floatText(text, at, color = '#ffd23f') {
+export function floatText(text, at, color = '#f2b632') {
   const L = layer(); if (!L) return;
   const p = pointOf(at);
   const t = document.createElement('div');
