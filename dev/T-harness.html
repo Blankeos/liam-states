@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>T harness</title>
+<link rel="stylesheet" href="../css/fonts.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #1d2b53; overflow: hidden; font-family: 'Rubik', system-ui, sans-serif; }
+  #bar { position: fixed; left: 0; right: 0; top: 0; height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 0 12px; background: #f6efe0; border-bottom: 4px solid #1d2b53; box-sizing: border-box; color: #1d2b53; z-index: 2; }
+  #c { font-family: 'Bungee', sans-serif; font-size: 34px; font-variant-numeric: tabular-nums; min-width: 3ch; text-align: center; }
+  #l, #r { font-family: 'Bungee', sans-serif; font-size: 18px; }
+  #r { text-align: right; }
+  #btns { position: fixed; right: 8px; bottom: 8px; z-index: 3; display: flex; gap: 6px; }
+  #btns button { font: 700 14px 'Rubik', sans-serif; padding: 8px 10px; border: 3px solid #1d2b53; background: #f6efe0; border-radius: 10px; }
+  #log { position: fixed; left: 8px; bottom: 8px; z-index: 3; color: #f6efe0; font: 600 12px/1.3 ui-monospace, monospace; max-width: 60vw; pointer-events: none; text-shadow: 0 1px 0 #000; }
+  canvas { position: fixed; left: 0; top: 64px; width: 100vw; height: calc(100vh - 64px); display: block; }
+</style>
+</head>
+<body>
+<div id="bar"><div id="l"></div><div id="c">0</div><div id="r"></div></div>
+<canvas id="cv"></canvas>
+<div id="btns"><button id="pb">pause</button><button id="rb">restart</button><button id="sw">switch</button></div>
+<div id="log"></div>
+<script type="module">
+import * as engine from '../js/engine.js';
+import * as sound from '../js/sound.js';
+import * as fx from '../js/fx.js';
+import * as states from '../js/states.js';
+
+const q = new URLSearchParams(location.search);
+const id = q.get('game') || 'texas';
+const autoplay = q.has('autoplay');
+const speed = +(q.get('speed') || 1);
+const logEl = document.getElementById('log');
+const lines = [];
+const log = (s) => { lines.push(s); while (lines.length > 8) lines.shift(); logEl.textContent = lines.join('\n'); logEl.style.whiteSpace = 'pre'; };
+window.__T = { errors: [], finished: null, huds: 0 };
+window.addEventListener('error', (e) => { __T.errors.push(String(e.message)); log('ERROR ' + e.message); });
+window.addEventListener('unhandledrejection', (e) => { __T.errors.push(String(e.reason)); log('REJECT ' + e.reason); });
+addEventListener('pointerdown', () => sound.unlockAudio(), { once: true });
+
+const def = (await import(`../js/games/${id}.js`)).default;
+document.title = 'T: ' + def.title;
+log(`${def.id} "${def.title}" ${def.state} ${def.scoring} music=${def.music}`);
+let inst = null, paused = false;
+const cv = document.getElementById('cv');
+
+function mount() {
+  if (inst) inst.destroy();
+  __T.finished = null;
+  const ctx = {
+    sound, fx, states, engine, ...engine,
+    onHud(h) { __T.huds++; __T.hud = h; document.getElementById('l').textContent = h.left ?? ''; document.getElementById('c').textContent = h.center ?? ''; document.getElementById('r').textContent = h.right ?? ''; },
+    onFinish(r) { if (__T.finished) { __T.errors.push('onFinish twice'); log('ERROR onFinish twice'); } __T.finished = r; log('FINISH ' + JSON.stringify(r)); },
+  };
+  inst = def.mount(cv, ctx);
+  __T.inst = inst;
+  setTimeout(() => { inst.start(); sound.music(def.music); log('start()'); }, 400);
+}
+mount();
+document.getElementById('pb').onclick = () => { paused = !paused; paused ? inst.pause() : inst.resume(); document.getElementById('pb').textContent = paused ? 'resume' : 'pause'; };
+document.getElementById('rb').onclick = () => mount();
+document.getElementById('sw').onclick = () => { q.set('game', id === 'texas' ? 'california' : 'texas'); location.search = q.toString(); };
+
+// ?autoplay: a simple bot so the game runs to the end with no input.
+if (autoplay) {
+  const tick = () => {
+    const d = inst && inst._debug;
+    if (d && id === 'texas') {
+      let best = null, by = -1;
+      for (const it of d.items) if (it.on && it.type <= 1 && !it.missed && it.y < d.mouthY && it.y > by) { by = it.y; best = it; }
+      if (best) d.bk.tx = best.x;
+    } else if (d && id === 'california') d.bot(q.has('miss'));
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
