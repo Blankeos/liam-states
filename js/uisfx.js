@@ -28,9 +28,10 @@ import('./audio.js').then((m) => { A = m.audio || m.default || null; }).catch(()
 const UI_GAIN = 0.65;      // whole UI layer, into sfxBus (tuned with the offline meter in dev/U-ui.html)
 const MAX_VOICES = 6;
 const PENT = [0, 2, 4, 7, 9];   // major pentatonic
-// Music keys (mirror of audio.js KEYS: menu F major, race A minor, finale D minor); minor themes use
-// their relative major so the pentatonic always sits inside the scale. Tonic pitch class.
-const KEY_TONIC = { menu: 5, race: 0, finale: 5 };
+// Music keys (mirror of the theme keys in audio.js: menu G, quiz F, alaska A minor, texas D, california E,
+// creator C major); minor themes use their relative major so the pentatonic always sits inside the scale.
+// Tonic pitch class.
+const KEY_TONIC = { menu: 7, quiz: 5, alaska: 0, texas: 2, california: 4, creator: 0 };
 const DEFAULT_TONIC = 5;
 
 function tonic() {
