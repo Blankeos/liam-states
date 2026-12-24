@@ -3,7 +3,7 @@
 A kid's iPad web game for Liam: find the state flags to earn coins, unlock state mini-games, and design your own state flag.
 It uses a retro Americana "national park poster" look and works offline once you Add it to the Home Screen.
 
-**Play:** https://liam-states.carloantonioct.workers.dev
+**Play:** https://liam-states.taleon.workers.dev
 
 - **Play:** a flag quiz. Find the named state among 10 flags; +100 coins for a first-try answer.
 - **Games:** Alaska "Escape the Small Stars" (a stopwatch speedrun, free), Texas "Lone Star Catch" and California "Bear Run" (1000 coins each).
