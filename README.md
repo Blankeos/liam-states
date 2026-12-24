@@ -11,6 +11,7 @@ It uses a retro Americana "national park poster" look and works offline once you
 
 Dev: `python3 -m http.server 5180` → http://localhost:5180 (the service worker is off on localhost).
 Deploy: `./deploy.sh` (Carlo's personal Cloudflare, wrangler profile `personal`; it builds dist/ from the committed HEAD).
+Link preview: `dev/S-og.sh` draws `og-1.png` from `dev/S-og.html`.
 See CONTRACT.md for the module layout and design rules.
 
 State flags are public domain (Wikimedia Commons). Fonts: Bungee and Rubik (SIL OFL). Icons: Phosphor (MIT).
