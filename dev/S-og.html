@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Source of og-1.png, the link-preview image (1200x630). Render it with dev/S-og.sh. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share image</title>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  #og { position: fixed; left: 0; top: 0; width: 1200px; height: 630px; z-index: 1; }
+  .title { position: absolute; left: 0; right: 0; top: 40px; }
+  .title .row { display: flex; font-size: 146px; line-height: .97; }
+  .title .ch, .title .l2 { animation: none; }
+  .title .l2 { font-size: 40px; margin-top: 24px; }
+  /* Whole flags at their true shape: width is set, height follows the file. */
+  .flag { position: absolute; width: var(--w); height: auto; left: var(--x); top: var(--y); transform: translate(-50%, -50%) rotate(var(--r)); border: 5px solid var(--navy); border-radius: 8px; box-shadow: 6px 6px 0 var(--navy); background: var(--navy); }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="og">
+  <h1 class="title" id="title"></h1>
+</div>
+<script type="module">
+  // Same stars every time: the game's background places them with Math.random.
+  let seed = 11;
+  Math.random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const { startBg, bgPause } = await import('../js/bg.js');
+  const { flagUrl } = await import('../js/states.js');
+
+  const letters = (word, colors) => `<div class="row">${[...word].map((c, i) => `<span class="ch" style="--c:var(--${colors[i]})">${c}</span>`).join('')}</div>`;
+  document.getElementById('title').innerHTML =
+    letters('US', ['red', 'paper']) +
+    letters('STATES', ['gold', 'red', 'paper', 'sky', 'gold', 'red']) +
+    '<div class="l2 ribbon">Puzzles &amp; Games</div>';
+
+  // state, centre x, centre y, width, tilt. The middle three stay inside a centred square crop.
+  const flags = [
+    ['CO', 160, 150, 214, -7], ['MD', 1040, 150, 214, 6],
+    ['AK', 145, 345, 200, 5], ['AZ', 1055, 345, 214, -5],
+    ['HI', 194, 531, 226, -4], ['TX', 408, 525, 168, 4], ['CA', 600, 532, 178, -3], ['NM', 792, 525, 168, 4], ['FL', 1006, 531, 200, -4],
+  ];
+  // One at a time: Python's little dev server drops some requests when they all arrive together.
+  for (const [abbr, x, y, w, r] of flags) {
+    const img = new Image();
+    img.className = 'flag'; img.src = '../' + flagUrl(abbr); img.alt = '';
+    img.style.cssText = `--x:${x}px;--y:${y}px;--w:${w}px;--r:${r}deg`;
+    await img.decode();
+    document.getElementById('og').append(img);
+  }
+  await document.fonts.load('40px Bungee');
+  startBg(); bgPause(true);
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
